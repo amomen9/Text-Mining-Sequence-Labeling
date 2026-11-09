@@ -1,12 +1,13 @@
-%%%%%%%% Introduction to Deep Learning - Assignment 0 %%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%% Text Mining - Assignment 1: Text Categorization %%%%%%%%%%%%%%%%%%%%%%
 %% Built on the ICML 2026 template (example_paper.tex).
 %% Compile with: pdflatex, bibtex, pdflatex, pdflatex.
 %%
-%% Space plan (assignment limit: 3-5 pages; References and Appendix are not
-%% counted): Task 1 takes about 3 pages including title, abstract and
-%% introduction. That leaves about 1.25 pages for Task 2 and about 0.75
-%% pages for the optional Task 3. Each later task adds a "Task #" subsection
-%% to every section.
+%% Space plan (assignment limit: 3 pages hard maximum and everything counts,
+%% References and any appendix too. Only the Reflection paragraph is outside
+%% the limit, it may go on page 4). The assignment says 2-2.5 pages is enough:
+%% Introduction max 10 lines, Methods, Results tables (precision, recall, F1)
+%% for Tasks 1-3 and Task 4, short Discussion. Task specific text sits under a
+%% "Task #" heading in each section, not in Introduction or Conclusion.
 
 \documentclass{article}
 
@@ -46,14 +47,13 @@
 
 
 
-
 % preamble.tex belongs to the one-column assignment (geometry, lmodern, its
 % own hyperref options) and breaks the ICML layout, so it is not loaded here.
 % \input{preamble}
 
-\icmltitlerunning{Title}
+\icmltitlerunning{Assignment 1: Text Categorization}
 
-% \startpartwithhead{<part>}: starts <part> (References, Appendix) on a fresh
+% \startpartwithhead{<part>}: starts <part> (Reflection) on a fresh
 % page, in the left column, with <part> alone as the running head.
 \newcommand{\startpartwithhead}[1]{%
   \clearpage
@@ -63,36 +63,39 @@
 \begin{document}
 
 \twocolumn[
-\icmltitle{Title}
+\icmltitle{Assignment 1: Text Categorization}
+
+% "equal" marks equal contribution with a superscript * after the name
+% (remove it from an author's labels if that author did not contribute equally)
+\icmlsetsymbol{equal}{*}
 
 \begin{icmlauthorlist}
-\icmlauthor{Ali Momen}{leiden}
-\icmlauthor{Maria}{leiden}
-\icmlauthor{Alessandro}{leiden}
+\icmlauthor{Ali Momen (s4993128)} {equal,leiden}
+\icmlauthor{Shuxin Guan (s4981936)} {equal,leiden}
 \end{icmlauthorlist}
 
 \icmlaffiliation{leiden}{Department of Computer Science, Leiden University, Leiden, Netherlands}
 
-\icmlcorrespondingauthor{Ali Momen}{amomen@gmail.com}
-% \icmlcorrespondingauthor{Maria}{<email>}
-% \icmlcorrespondingauthor{Alessandro}{<email>}
+\icmlcorrespondingauthor{Ali Momen}{a.momen@umail.leidenuniv.nl}
+\icmlcorrespondingauthor{Shuxin Guan}{s.guan.3@umail.leidenuniv.nl}
 
-\icmlkeywords{Nearest mean classifier, k-nearest neighbours, PCA, t-SNE, UMAP, MNIST}
+
+\icmlkeywords{Text categorization, 20 Newsgroups, tf-idf, Logistic Regression, Multinomial Naive Bayes, Linear SVC, scikit-learn}
 
 \vskip 0.3in
 ]
 
 % Footnote in the first column with the affiliation and the emails.
-\printAffiliationsAndNotice{}
+% Use ONE of the following lines. DO NOT remove the command.
+% If you have no special notice, KEEP empty braces:
+% \printAffiliationsAndNotice{}  % no special notice (required even if empty)
+% Or, if applicable, use the standard equal contribution text:
+\printAffiliationsAndNotice{\icmlEqualContribution}
 
-\begin{abstract}
-Abstract
-\end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}\label{sec:introduction}
 
-Introduction
 
 % Conflict of Interest Disclosure (ICML 2026 author instructions):
 % "Conflicts of interest must be disclosed in a paragraph titled Conflict of
@@ -105,27 +108,35 @@ Introduction
 % Conflict of Interest Disclosure
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Theory}\label{sec:theory}
+\section{Methods}\label{sec:method}
 
-Theory
+\subsection{Task 1: Dataset}
+
+\subsection{Tasks 2 and 3: Classifiers and feature representations}
+
+\subsection{Task 4: TfidfVectorizer parameter settings}
+
+\subsection{Evaluation}\label{sec:evaluation}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Experiments}\label{sec:experiments}
-Experiments
+
+% \textbf{i removed "Experiments" section and changed "Theory" section to "Method" so that: 1. it aligns with the "Report writing" part in the requirements; 2. report can be shorter }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results}\label{sec:results}
 
-Results
+\subsection{Tasks 2 and 3}
+
+\subsection{Task 4}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Discussion}\label{sec:discussion}
 
-Discussion
+\subsection{Tasks 2 and 3}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conclusion}\label{sec:conclusion}
-Conclusion
+\subsection{Task 4}
+
+\subsection{Limitations}\label{sec:limitations}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Software and Data (optional; text from the ICML 2026 example paper):
@@ -152,33 +163,16 @@ Conclusion
 % \section*{Acknowledgements}
 % Acknowledgements
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% ICML 2026: required, unnumbered, at the end of the paper before References
-% (it does not count toward the page limit).
-\section*{Impact Statement}
-Impact Statement
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% REFERENCES: fresh page, first column, titled "References".
-\startpartwithhead{References}
 \raggedbottom
-% In the unusual situation where you want a paper to appear in the
-% references without citing it in the main text, use \nocite
-% (\nocite{*} lists every entry of bibliography.bib; without any citation
-% BibTeX stops with "I found no \citation commands")
-\nocite{*}
-\bibliography{bibliography}
-\bibliographystyle{icml2026}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% APPENDIX: fresh page, titled "Appendix".
-\startpartwithhead{Appendix}
-\section*{Appendix}
-\appendix{}
-% \useappendixheadings  % defined in preamble.tex; ICML already prints "A."
-\section{Source Code}
-\label{app:source-code}
+% REFLECTION: own page (page 4). The assignment lets it go on the 4th page and
+% it is the only part outside the 3 page limit.
 
-Source Code
+\section*{Reflection}
+
+\textbf{Work division.} Shuxin did Tasks 1 to 3, and Ali did Tasks 4 and 5.
+
+
 
 \end{document}
