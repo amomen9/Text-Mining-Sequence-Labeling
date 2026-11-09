@@ -141,8 +141,21 @@ flowchart TD
 
 
 
-### Another feedback (feedback date: 19 October 2026 16:02)
+### feedback (feedback date: 19 October 2026 16:02)
 Submission feedback. A few points could be improved:
 - The plots and confusion matrices are quite small, making their labels and values difficult to read.
 
 **Mapped to checks:** E9 (figure readability), R3 (length limit).
+
+
+### feedback (applies to the text mining course:for text mining assignment 1)
+Great that you have reported the execution time alongside the evaluation metrics. The discussion is
+ also very detailed and insightful! Just a few points to consider for the next assignment. Although
+ the explanations in your Jupyter notebook are nice, they are not necessary, so you can save your time
+ for the next assignment. Additionally, much of the code for this assignment should have been adapted
+ from the tutorial with only minimal changes. If that is the case, the use of Claude may not have been
+ necessary. I understand that you want to produce a polished report and well-organized code; however,
+ generally, keeping the code simple and making only the necessary changes is the better approach.
+ Consider carefully whether AI assistance is even needed for a particular task and whether it adds
+ meaningful value.
+(detail: Do not mention the use of ICML template in the report)
