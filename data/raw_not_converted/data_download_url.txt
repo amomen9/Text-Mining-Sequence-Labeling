@@ -1,0 +1,1 @@
+https://github.com/alexbrandsen/Archaeo-NER-data-English/tree/main/5- folds-test-train-val-split/fold1
