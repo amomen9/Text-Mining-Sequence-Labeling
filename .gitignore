@@ -78,3 +78,14 @@ Report/*-second.pdf
 _minted*/
 
 IPYNB samples/
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.cache/
+data/
+outputs/
+outputs 2/
+artifacts/
+*.zip
+Assignment_2_sequence_labelling.pdf
