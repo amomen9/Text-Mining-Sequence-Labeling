@@ -1,13 +1,14 @@
-%%%%%%%% Text Mining - Assignment 1: Text Categorization %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%% Text Mining - Assignment 2: Sequence Labeling %%%%%%%%%%%%%%%%%%%%%%%%
 %% Built on the ICML 2026 template (example_paper.tex).
-%% Compile with: pdflatex, bibtex, pdflatex, pdflatex.
+%% Compile with: pdflatex, pdflatex (no bibliography is used).
 %%
 %% Space plan (assignment limit: 3 pages hard maximum and everything counts,
 %% References and any appendix too. Only the Reflection paragraph is outside
-%% the limit, it may go on page 4). The assignment says 2-2.5 pages is enough:
-%% Introduction max 10 lines, Methods, Results tables (precision, recall, F1)
-%% for Tasks 1-3 and Task 4, short Discussion. Task specific text sits under a
-%% "Task #" heading in each section, not in Introduction or Conclusion.
+%% the limit, it may go on page 4). Structure asked by the assignment:
+%% Introduction, Data (statistics and two challenges), Results (B-/I- labels
+%% and full entities per type, macro and micro F1), Discussion, Reflection.
+%% Task specific text sits under a "Task #" heading in each section, not in
+%% the Introduction or the Reflection.
 
 \documentclass{article}
 
@@ -21,10 +22,13 @@
 % \usepackage{icml2026} with \usepackage[nohyperref]{icml2026} above.
 \usepackage{hyperref}
 \usepackage[normalem]{ulem} % loads ulem but preserves \emph as italics
+\usepackage{booktabs}
 
 % Attempt to make hyperref and algorithmic work together better:
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 \newcommand{\algorithmautorefname}{Algorithm}
+
+
 
 % Use the following line for the initial blind version submitted for review:
 % \usepackage{icml2026}
@@ -47,11 +51,12 @@
 
 
 
+
 % preamble.tex belongs to the one-column assignment (geometry, lmodern, its
 % own hyperref options) and breaks the ICML layout, so it is not loaded here.
 % \input{preamble}
 
-\icmltitlerunning{Assignment 1: Text Categorization}
+\icmltitlerunning{Assignment 2: Sequence Labeling}
 
 % \startpartwithhead{<part>}: starts <part> (Reflection) on a fresh
 % page, in the left column, with <part> alone as the running head.
@@ -80,7 +85,7 @@
 \icmlcorrespondingauthor{Shuxin Guan}{s.guan.3@umail.leidenuniv.nl}
 
 
-\icmlkeywords{Text categorization, 20 Newsgroups, tf-idf, Logistic Regression, Multinomial Naive Bayes, Linear SVC, scikit-learn}
+\icmlkeywords{Named entity recognition, sequence labeling, BIO tagging, BERT, Hugging Face, archaeology}
 
 \vskip 0.3in
 ]
@@ -97,11 +102,14 @@
 \section{Introduction}\label{sec:introduction}
 We investigate named entity recognition (NER) in English archaeological
 texts. The goal is to identify entity spans and classify them into six
-entity types using BIO labels. We convert the annotated data into a Hugging 
+entity types using BIO (Beginning,
+Inside, Outside) labels. We convert the annotated data into a Hugging 
 Face dataset and fine-tune \texttt{bert-base-cased} following the course
 tutorial. We evaluate predictions at both the label and entity levels,
 looking at overall and per-type performance, particularly class imbalance
 and entity boundary errors.
+Finally, we compare macro- and micro-averaged
+F1 scores over the entity types.
 
 
 % Conflict of Interest Disclosure (ICML 2026 author instructions):
@@ -125,13 +133,48 @@ blank lines separate sentences. \texttt{B-} indicates the beginning of an
 entity, \texttt{I-} indicates a continuation, and \texttt{O} marks words
 outside entities. There are 13 NER labels in total. We do not use the
 part-of-speech tags as model inputs.
+Table \ref{tab:data} gives the distribution over the entity
+types in the three splits. Time periods are the largest type in every
+split, while materials and species are rare. The type shares also differ
+between the splits: locations make up 8.8\% of the training entities but
+17.9\% of the test entities. This means that the test set is not a
+scaled-down copy of the training set.
+
+
 
 \subsection{Task 1: Dataset}
 As required, we use only \texttt{fold1} of the five available folds. 
 We download its \texttt{train.txt}, \texttt{val.txt}, and \texttt{test.txt} 
 files with a Python script and keep the original splits, without resampling
-or cross-validation. According to the dataset documentation, documents do 
-not overlap between splits, and the splits are not stratified by entity type.
+or cross-validation. The provided splits are document-disjoint and not stratified by entity type.
+
+\begin{table}[t]
+\centering
+\caption{Fold1 statistics. Parentheses show percentages of entities within
+each split. Multi-word counts entities longer than one word; O words is
+the percentage of words outside entities.}
+\label{tab:data}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Type & Train & Validation & Test \\
+\midrule
+ART & 1000 (25.7) & 252 (25.9) & 168 (20.9) \\
+CON & 1064 (27.4) & 163 (16.8) & 147 (18.3) \\
+LOC & 342 (8.8) & 149 (15.3) & 144 (17.9) \\
+MAT & 150 (3.9) & 40 (4.1) & 59 (7.3) \\
+PER & 1213 (31.2) & 337 (34.7) & 283 (35.2) \\
+SPE & 121 (3.1) & 31 (3.2) & 2 (0.2) \\
+\midrule
+All entities & 3890 & 972 & 803 \\
+Multi-word & 1131 & 336 & 273 \\
+Sentences & 1992 & 850 & 864 \\
+Words & 53178 & 17546 & 17537 \\
+\texttt{O} words (\%) & 89.0 & 91.1 & 92.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Two challenges.}
 The first challenge is class imbalance. Time periods, contexts, and
@@ -145,6 +188,7 @@ The second challenge is identifying multi-word entities: 1,740 of the
 and BIO labels for the entire span. Subword tokenization makes this
 slightly more complicated because the labels must also be aligned with
 the tokenized inputs.
+
 
 \subsection{Task 2: Data conversion and label alignment}
 
@@ -167,9 +211,9 @@ training or test sentences.
 We fine-tune \texttt{bert-base-cased} with a 13-label token
 classification head, using the tutorial's \texttt{Trainer} setup and
 dynamic padding. Training runs on a Google Colab GPU with AdamW, a
-learning rate of $2\times10^{-5}$, three epochs, weight decay of 0.01,
+learning rate of $2\times10^{-5}$ with linear decay and no warm-up, three epochs, weight decay of 0.01,
 batch size 8, and random seed 42. We keep the tutorial settings rather
-than tuning hyperparameters. The model is evaluated on the validation
+than tuning hyperparameters. We also use no class weights and no CRF (conditional random field) layer on top of the model. The model is evaluated on the validation
 set after each epoch and on the held-out test set after training.
 
 For the baseline evaluation, we use the tutorial's
@@ -180,9 +224,30 @@ one prediction per original test word, taking the label of its first
 subtoken.
 
 
-\subsection{Task 4: TfidfVectorizer parameter settings}
+\subsection{Task 4: Label and entity evaluation}
+The tutorial merely reports overall numbers, so we can score the word-level test predictions with our own code. For one label, TP, FP, and FN  are its true positives,
+false positives and false negatives, counted one original word at a
+time, and $P$, $R$ and $F_1$ are its precision, recall and F-score:
+\begin{equation}
+P = \frac{TP}{TP+FP}, \quad R = \frac{TP}{TP+FN}, \quad F_1 = \frac{2PR}{P+R}.
+\label{eq:prf}
+\end{equation}
+A full entity is one \texttt{B-X} label followed by any number of
+\texttt{I-X} labels. It counts as found only when its type and both of its
+ends match a gold entity; so every word of it carries the right label. A
+predicted \texttt{I-X} that does not continue an entity of type X opens a
+new entity, the same rule conlleval uses.
 
-\subsection{Evaluation}\label{sec:evaluation}
+\subsection{Task 5: Scores per entity type}
+We apply Eq. \ref{eq:prf} to the full entities of each of the
+six types on its own, so TP, FP and FN only count entities of that type.
+
+\subsection{Task 6: Macro and micro F1}
+Micro F1 adds TP, FP and FN over all $K=6$ types before Eq.
+\ref{eq:prf} is applied, so a frequent type weighs more. Macro F1 is
+the mean of the per-type scores, $F_1^{macro} = \frac{1}{K}\sum_{k=1}^{K}
+F_{1,k}$, so every type weighs the same.
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -196,9 +261,66 @@ On the test set, the tutorial-based evaluation achieves entity-level
 precision of 0.5697, recall of 0.7073, and F1 of 0.6311. Subtoken
 accuracy is 0.9589, and test loss is 0.1688. These metrics are based
 on aligned subtoken sequences and are therefore kept separate from the
-original-word evaluation using the exported BIO predictions.
+original-word evaluation using the exported BIO predictions. A rerun of the whole script with the same settings on a laptop GPU
+(NVIDIA RTX 5070 Ti) took 49 seconds for fine-tuning and testing.
 
 \subsection{Task 4}
+Table \ref{tab:results} lists precision, recall and F1 of the
+\texttt{B-} and \texttt{I-} label of every type and of the full entities.
+\texttt{B-} labels reach F1 scores between 0.250 (SPE) and 0.870 (PER).
+Every \texttt{I-} label that occurs in the test set scores lower than the
+\texttt{B-} label of its type, and recall drops most: from 0.738 to 0.360
+for ART and from 0.639 to 0.133 for CON. The model never predicts
+\texttt{I-MAT}, so all six gold \texttt{I-MAT} words are missed. Over all
+types the full entities reach a precision of 0.609, a recall of 0.730 and
+an F1 of 0.664.
+
+\begin{table*}[t]
+\caption{Test-set scores of the fine-tuned \texttt{bert-base-cased}
+per entity type: word by word for the \texttt{B-} and \texttt{I-} labels,
+and for full entities (type and both ends must match). $n$: gold entities,
+which equals the gold \texttt{B-} words; $n_I$: gold \texttt{I-} words.
+\texttt{I-} labels and full entities score below the \texttt{B-} labels,
+and the rare types MAT and SPE score lowest, which pulls macro F1 well
+below micro F1. One run (seed 42); a score with an empty denominator is 0,
+and -- marks a label with no gold and no predicted word.}
+\label{tab:results}
+\vskip 0.05in
+\begin{center}
+\begin{small}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{\texttt{B-} label} & & \multicolumn{3}{c}{\texttt{I-} label} & \multicolumn{3}{c}{Full entity} \\
+\cmidrule(lr){3-5} \cmidrule(lr){7-9} \cmidrule(lr){10-12}
+Type & $n$ & P & R & F1 & $n_I$ & P & R & F1 & P & R & F1 \\
+\midrule
+ART & 168 & 0.561 & 0.738 & 0.638 & 75 & 0.587 & 0.360 & 0.446 & 0.492 & 0.690 & 0.574 \\
+CON & 147 & 0.475 & 0.639 & 0.545 & 75 & 0.455 & 0.133 & 0.206 & 0.440 & 0.599 & 0.507 \\
+LOC & 144 & 0.778 & 0.903 & 0.836 & 148 & 0.784 & 0.858 & 0.819 & 0.690 & 0.833 & 0.755 \\
+MAT & 59 & 0.480 & 0.203 & 0.286 & 6 & 0.000 & 0.000 & 0.000 & 0.440 & 0.186 & 0.262 \\
+PER & 283 & 0.823 & 0.922 & 0.870 & 140 & 0.926 & 0.800 & 0.858 & 0.779 & 0.883 & 0.828 \\
+SPE & 2 & 0.167 & 0.500 & 0.250 & 0 & -- & -- & -- & 0.167 & 0.500 & 0.250 \\
+\midrule
+Micro average & 803 & & & & & & & & 0.609 & 0.730 & 0.664 \\
+Macro average & & & & & & & & & & & 0.529 \\
+\bottomrule
+\end{tabular}
+\end{small}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\subsection{Task 5}
+The full-entity F1 differs a lot between the types (last columns of
+Table \ref{tab:results}). PER (0.828) and LOC (0.755) score highest,
+ART (0.574) and CON (0.507) sit in the middle, and MAT (0.262) and SPE
+(0.250) score lowest. For every type except MAT, recall is higher than
+precision; MAT has the lowest recall of all (0.186).
+
+\subsection{Task 6}
+Micro F1 over the 803 test entities is 0.664 and macro F1 is 0.529.
+The word-level micro F1 is also higher than the subtoken-level F1 of the
+tutorial evaluation in Task 3 (0.631).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Discussion}\label{sec:discussion}
@@ -212,14 +334,56 @@ by entity type and at entity boundaries, rather than relying on
 accuracy alone.
 
 \subsection{Task 4}
+The \texttt{B-} labels score best, the \texttt{I-} labels lower and
+the full entities lowest. So the model usually finds where an entity
+starts, but it often misses the words that continue it: \texttt{I-} recall
+is low for ART and CON in particular. And a full entity needs both of its
+ends right, so one boundary error costs the whole entity even when its
+\texttt{B-} label is correct. For LOC and PER the \texttt{I-} scores stay
+close to the \texttt{B-} scores; place names and period names probably
+follow regular patterns over several words. \texttt{I-MAT} has six gold
+words in the test set and the model never predicts it, which suggests it
+hardly learned multi-word materials.
+
+\subsection{Task 5}
+The type scores seem to follow how regular a type is more than how
+frequent it is. Locations are only 8.8\% of the training entities but still
+score second best, likely because they are capitalized names. Periods such
+as \emph{Roman} or \emph{medieval} are both frequent and regular. ART and CON
+are broad classes of common nouns, and recall above precision shows the
+model tags too many words as such entities. MAT is rare in training (3.9\%),
+and words like \emph{flint} can name a material as well as an artefact made
+of it, which likely explains its low recall. SPE has two test entities, so
+its scores say little: one more correct entity would change recall by 0.5.
+
+\subsection{Task 6}
+Micro F1 pools all entities, so it is driven by PER, ART, CON and
+LOC, which make up over 90\% of the test entities. Macro F1 gives each of
+the six types the same weight; the weak and rare types MAT and SPE therefore
+pull it down to 0.529, against 0.664 for micro F1. With only two SPE
+entities macro F1 is also unstable, since one SPE error moves it far more
+than one PER error.
 
 \subsection{Limitations}\label{sec:limitations}
-Our evaluation is limited to \texttt{fold1} and one training run with
-seed 42, so we cannot measure variation across folds or random seeds.
-Some entity types also have very little test data: with only two species
-entities, even one error can noticeably change the scores. Finally,
-we only test on this English archaeological dataset, so we cannot draw
-conclusions about performance in other domains or languages.
+We use only \texttt{fold1} and seed 42, so we cannot assess variation
+across folds or random seeds. Some entity types have very few test
+examples: with only two species entities, even one error can substantially
+change their scores. Repeated runs on the RTX 5070 Ti laptop gave
+consistent results, with word-level micro-$F_1$ and macro-$F_1$ scores
+of 0.658 and 0.557, respectively, compared with 0.664 and 0.529 for
+the Colab run. A fixed seed alone
+does not guarantee identical results across different computing
+environments. Finally, we evaluate only this English archaeological
+dataset, so performance on other domains and languages remains unknown.
+In addition, Tasks 4--6 keep only the label of the first subtoken of
+each word, so errors on the later subtokens of a word are not counted.
+
+\subsection{Future work}
+Running all five folds with a few seeds would put a spread on every
+score, and on the two SPE entities in particular. Weighting the loss by
+type frequency is a direct test of whether the rare types MAT and SPE only
+lack examples. And a confusion matrix of MAT against ART would show how
+often materials are taken for artefacts.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Software and Data (optional; text from the ICML 2026 example paper):
@@ -254,7 +418,22 @@ conclusions about performance in other domains or languages.
 
 \section{Reflection}\label{sec:reflection}
 
-\textbf{Work division.} Shuxin Guan did Tasks, and Ali did Tasks.
+\textbf{Work division.} 
+Shuxin Guan implemented Tasks 1--3 (download, conversion, label
+alignment and fine-tuning on a Colab GPU) and wrote the first draft of the
+Introduction, Data and Task 3 parts. Ali Momen set up the repository and the
+report, implemented Tasks 4--6 and the data statistics and wrote their
+Results and Discussion parts.
+
+\textbf{Use of AI assistants.} Ali Momen used Claude Code (Anthropic)
+for programming and editing: it wrote the evaluation code of Tasks 4--6 and
+the data statistics, the README and the notebook, checked the report against
+the assignment and drafted the Task 4--6 text and both tables. It was helpful
+for speed and for catching leftovers, e.g. a heading from Assignment 1. It
+also made mistakes; its first statistics code crashed on the installed
+version of the datasets library and was only fixed after running it. So we
+took every number in this report from the printed output of the script, not
+from the assistant. [Shuxin Guan: own AI use, if any]
 
 
 
