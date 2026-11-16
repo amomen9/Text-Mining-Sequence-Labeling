@@ -13,8 +13,10 @@ https://huggingface.co/learn/llm-course/chapter7/2
 import json
 from pathlib import Path
 import sys
+from time import time
 from urllib.error import URLError
 from urllib.request import urlopen
+import time
 
 
 BASE_URL = (
@@ -303,8 +305,11 @@ if __name__ == "__main__":
 
 #%% Run Task 3 (requires the outputs from the preceding cell)
 if __name__ == "__main__":
+    start = time.time()
+  
     trainer, test_predictions, test_metrics = fine_tune_model(
         raw_datasets, tokenized_datasets, tokenizer, label_names,
     )
-
+    end = time.time()
+    print("The program takes %s seconds" % (end-start))
 # %%
