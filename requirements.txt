@@ -1,0 +1,7 @@
+datasets
+transformers>=4.46
+torch
+accelerate
+evaluate
+seqeval
+numpy
