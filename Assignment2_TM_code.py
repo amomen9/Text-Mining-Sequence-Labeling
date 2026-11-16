@@ -440,10 +440,10 @@ if __name__ == "__main__" and "--evaluate-only" not in sys.argv:
 
     # Keep the time and the GPU with the scores of the same run, so the report can quote them.
     import torch
-    test_metrics["fine_tune_and_test_seconds"] = round(end - start, 1)
+    test_metrics["fine_tune_and_test_seconds"] = round(end - start,1)
     test_metrics["device"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
     (OUTPUT_DIR / "test_metrics.json").write_text(
-        json.dumps(test_metrics, indent=2) + "\n", encoding="utf-8",
+        json.dumps(test_metrics, indent=2)+ "\n", encoding="utf-8",
     )
 
 
