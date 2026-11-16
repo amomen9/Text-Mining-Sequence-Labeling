@@ -438,6 +438,14 @@ if __name__ == "__main__" and "--evaluate-only" not in sys.argv:
     end = time.time()
     print("The program takes %s seconds" % (end - start))
 
+    # Keep the time and the GPU with the scores of the same run, so the report can quote them.
+    import torch
+    test_metrics["fine_tune_and_test_seconds"] = round(end - start, 1)
+    test_metrics["device"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    (OUTPUT_DIR / "test_metrics.json").write_text(
+        json.dumps(test_metrics, indent=2) + "\n", encoding="utf-8",
+    )
+
 
 #%% Run Tasks 4-6 (needs test_predictions.json from Task 3 or from results/)
 if __name__ == "__main__":
