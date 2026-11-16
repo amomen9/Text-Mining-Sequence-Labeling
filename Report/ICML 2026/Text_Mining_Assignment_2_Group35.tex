@@ -63,7 +63,7 @@
 \begin{document}
 
 \twocolumn[
-\icmltitle{Assignment 1: Text Categorization}
+\icmltitle{Assignment 2: Sequence Labeling}
 
 % "equal" marks equal contribution with a superscript * after the name
 % (remove it from an author's labels if that author did not contribute equally)
@@ -95,6 +95,13 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}\label{sec:introduction}
+We investigate named entity recognition (NER) in English archaeological
+texts. The goal is to identify entity spans and classify them into six
+entity types using BIO labels. We convert the annotated data into a Hugging 
+Face dataset and fine-tune \texttt{bert-base-cased} following the course
+tutorial. We evaluate predictions at both the label and entity levels,
+looking at overall and per-type performance, particularly class imbalance
+and entity boundary errors.
 
 
 % Conflict of Interest Disclosure (ICML 2026 author instructions):
@@ -108,11 +115,70 @@
 % Conflict of Interest Disclosure
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Methods}\label{sec:method}
+\section{Data}\label{sec:method}
+We use the English archaeological NER dataset released by Alex 
+Brandsen.\footnote{\url{https://github.com/alexbrandsen/Archaeo-NER-data-English}}
+The dataset contains six entity types: artefacts (ART), contexts (CON),
+locations (LOC), materials (MAT), time periods (PER), and species (SPE).
+Each line contains a word, its part-of-speech tag, and a BIO label, while
+blank lines separate sentences. \texttt{B-} indicates the beginning of an
+entity, \texttt{I-} indicates a continuation, and \texttt{O} marks words
+outside entities. There are 13 NER labels in total. We do not use the
+part-of-speech tags as model inputs.
 
 \subsection{Task 1: Dataset}
+As required, we use only \texttt{fold1} of the five available folds. 
+We download its \texttt{train.txt}, \texttt{val.txt}, and \texttt{test.txt} 
+files with a Python script and keep the original splits, without resampling
+or cross-validation. According to the dataset documentation, documents do 
+not overlap between splits, and the splits are not stratified by entity type.
 
-\subsection{Tasks 2 and 3: Classifiers and feature representations}
+\paragraph{Two challenges.}
+The first challenge is class imbalance. Time periods, contexts, and
+artefacts make up most training entities, while species are particularly
+rare, with only two test instances. The \texttt{O} label also accounts
+for 89.0\% of training words and 92.9\% of test words. As a result,
+accuracy alone may give a misleading picture of NER performance.
+The second challenge is identifying multi-word entities: 1,740 of the
+5,665 entities (30.7\%) contain more than one word, such as
+\emph{pottery sherds}. The model needs to predict the correct boundaries
+and BIO labels for the entire span. Subword tokenization makes this
+slightly more complicated because the labels must also be aligned with
+the tokenized inputs.
+
+\subsection{Task 2: Data conversion and label alignment}
+
+We parse the BIO files into sentence-level word lists and integer NER
+labels, stored in Hugging Face datasets under \texttt{tokens} and
+\texttt{ner\_tags}. Sentence boundaries are preserved, and all splits
+use the same label mapping derived from the training set. For tokenization
+and label alignment, we follow the Hugging Face token classification
+tutorial.\footnote{\url{https://huggingface.co/learn/llm-course/chapter7/2}}
+The \texttt{bert-base-cased} fast tokenizer takes pre-split words and
+tracks which original word each subtoken belongs to. We assign labels
+to all subtokens, converting \texttt{B-X} to \texttt{I-X} for continuation
+subtokens. Special tokens and padding are assigned \texttt{-100}, so they
+are excluded from the loss and evaluation. Inputs are truncated at the
+model's 512-token limit, affecting one validation sentence and no
+training or test sentences.
+
+\subsection{Task 3: Model fine-tuning}
+
+We fine-tune \texttt{bert-base-cased} with a 13-label token
+classification head, using the tutorial's \texttt{Trainer} setup and
+dynamic padding. Training runs on a Google Colab GPU with AdamW, a
+learning rate of $2\times10^{-5}$, three epochs, weight decay of 0.01,
+batch size 8, and random seed 42. We keep the tutorial settings rather
+than tuning hyperparameters. The model is evaluated on the validation
+set after each epoch and on the held-out test set after training.
+
+For the baseline evaluation, we use the tutorial's
+\texttt{compute\_metrics} function with \texttt{seqeval}. We take the
+argmax of the logits, remove positions labelled \texttt{-100}, and
+score the remaining subtoken sequences. For Tasks~4--6, we also export
+one prediction per original test word, taking the label of its first
+subtoken.
+
 
 \subsection{Task 4: TfidfVectorizer parameter settings}
 
@@ -125,7 +191,12 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results}\label{sec:results}
 
-\subsection{Tasks 2 and 3}
+\subsection{Task 3: Tutorial baseline}
+On the test set, the tutorial-based evaluation achieves entity-level
+precision of 0.5697, recall of 0.7073, and F1 of 0.6311. Subtoken
+accuracy is 0.9589, and test loss is 0.1688. These metrics are based
+on aligned subtoken sequences and are therefore kept separate from the
+original-word evaluation using the exported BIO predictions.
 
 \subsection{Task 4}
 
@@ -133,10 +204,22 @@
 \section{Discussion}\label{sec:discussion}
 
 \subsection{Tasks 2 and 3}
+Recall is higher than precision, indicating that the model retrieves
+more true entities but also makes a substantial number of false-positive
+predictions. The high subtoken accuracy is less informative because
+\texttt{O} dominates the labels. We therefore also examine performance
+by entity type and at entity boundaries, rather than relying on
+accuracy alone.
 
 \subsection{Task 4}
 
 \subsection{Limitations}\label{sec:limitations}
+Our evaluation is limited to \texttt{fold1} and one training run with
+seed 42, so we cannot measure variation across folds or random seeds.
+Some entity types also have very little test data: with only two species
+entities, even one error can noticeably change the scores. Finally,
+we only test on this English archaeological dataset, so we cannot draw
+conclusions about performance in other domains or languages.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Software and Data (optional; text from the ICML 2026 example paper):
@@ -169,9 +252,10 @@
 % REFLECTION: own page (page 4). The assignment lets it go on the 4th page and
 % it is the only part outside the 3 page limit.
 
-\section*{Reflection}
+\section{Reflection}\label{sec:reflection}
 
-\textbf{Work division.} Shuxin did Tasks 1 to 3, and Ali did Tasks 4 and 5.
+\textbf{Work division.} Shuxin Guan did Tasks, and Ali did Tasks.
+
 
 
 
