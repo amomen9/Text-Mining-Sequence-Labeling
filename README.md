@@ -1,10 +1,58 @@
 # TM Assignment 2: sequence labelling
 
-- `assmt2_task1to3.py`: Tasks 1–3, based on the Week 8 Hugging Face tutorial.
-- `run_in_colab.ipynb`: run the script with a Colab GPU.
-- `results/`: completed Colab run; predictions, test metrics, and training settings.
-- `Preliminaries.md`: course tutorial links.
+Text Mining course at Leiden University, group 35 (Ali Momen and Shuxin Guan). Named entity recognition on the English archaeology data of Alex Brandsen (fold1 only), with **bert-base-cased** fine-tuned the way the Week 8 Hugging Face tutorial does it. Due 16 November 2026.
 
-For Tasks 4–6, use `results/test_predictions.json`: each sentence has `tokens`, `true_labels`, and `predicted_labels` at the original word level. The tutorial metrics in `test_metrics.json` were calculated over labelled subtokens, so they may differ from word-level evaluation.
+## Project structure
 
-The final model is kept locally in `artifacts/model/`. Data, model weights, caches, and the assignment PDF are excluded from Git. The script downloads and prepares the data when run.
+| Path | What it is |
+|---|---|
+| **Assignment2_TM_code.py** | The code to hand in: Tasks 1-6 and the data statistics, split into #%% cells |
+| **Assignment2_TM_notebook.ipynb** | The same code in notebook cells, with a short note above each cell |
+| **run_in_colab.ipynb** | Runs the script on a Colab GPU and downloads the outputs as a zip |
+| **requirements.txt** | Python packages the code needs |
+| **results/** | The Colab run the report quotes: **test_predictions.json**, **test_metrics.json**, **training_args.json** and **evaluation_metrics.json** (Tasks 4-6) |
+| **assignment_files/** | Assignment description and hand-in instructions |
+| **references/** | Links to the course tutorials (Hugging Face LLM course, chapters 2 and 3) |
+| **README.md**, **LICENSE**, **.gitignore**, **.gitattributes** | Repository files |
+
+## Naming conventions
+
+- **Assignment2_TM_code.py** is the code file; its notebook has the same name with **_code** swapped for **_notebook**
+- Cells carry the task number of the assignment (e.g. "#%% Task 2"), the run cells come last
+- **outputs/** is a new local run and **results/** the saved Colab run, with the same file names in both
+- Labels follow the data: O, or B-X and I-X with X one of ART (artefact), CON (context), LOC (location), MAT (material), PER (time period), SPE (species)
+
+## How to run
+
+Run everything from the repository root. The Colab run used the Colab default Python; locally it was tested with Python 3.14.
+
+1. Install the packages one time:
+
+   ```
+   python -m pip install -r requirements.txt
+   ```
+
+2. Reproduce the numbers of the report (no training, about a minute):
+
+   ```
+   python Assignment2_TM_code.py --evaluate-only
+   ```
+
+   This downloads fold1 into **data/fold1** when a file is missing (files already there are kept as is), converts and aligns the data, prints the entity statistics and scores **results/test_predictions.json**. The tables are printed and saved to **results/evaluation_metrics.json**, the statistics to **data/processed/data_statistics.json**.
+
+3. Full run with fine-tuning (Task 3):
+
+   ```
+   python Assignment2_TM_code.py
+   ```
+
+   Same as step 2, plus the training. The model, test metrics and predictions land in **outputs/**, and Tasks 4-6 score those. Use a GPU if possible, a CPU is much slower. The time of the fine-tuning and testing and the GPU name are saved in **test_metrics.json** as well (49 s on an RTX 5070 Ti laptop GPU). Runs on the same machine repeat exactly, but another machine changes the last digits even with the same seed: the laptop gave an entity F1 of 0.625 against 0.631 in **results/** (Colab).
+
+4. On Colab: open **run_in_colab.ipynb**, pick a GPU runtime, run the cells in order and upload **Assignment2_TM_code.py** when asked.
+
+5. Cell by cell: open **Assignment2_TM_notebook.ipynb**, or run the #%% cells of the script in VS Code, with the repository root as working folder. In a notebook the training cell always runs.
+
+## Notes
+
+- The tutorial metrics in **test_metrics.json** count labelled subtokens. Tasks 4-6 score the original words (label of the first subtoken), so the two sets of numbers differ.
+- Data, model weights, caches and **outputs/** stay out of Git. The script downloads and prepares the data when it runs.
