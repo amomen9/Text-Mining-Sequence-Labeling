@@ -159,3 +159,13 @@ Great that you have reported the execution time alongside the evaluation metrics
  Consider carefully whether AI assistance is even needed for a particular task and whether it adds
  meaningful value.
 (detail: Do not mention the use of ICML template in the report)
+
+### feedback (applies to the text mining course:for text mining assignment 2)
+Good job! I really liked that you included the limitations of your work and ideas for future work. It's
+ also nice that you went into detail about the methodology for each task, which is generally good practice.
+ However, since this level of detail isn't required for this assignment, you can keep it a bit shorter.
+ I would also avoid splitting every section by task number. Instead, try to make the results and discussion
+ flow more naturally, using descriptive subsections where needed.
+You mention that you checked the report with respect to the ICML guidelines. This was by no means needed and
+ ICML is not necessarily relevant to the TM course. We suspect this is an AI hallucination or something you
+ copied from a different course. For the final assignment, please be careful with this.
