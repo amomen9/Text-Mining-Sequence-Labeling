@@ -9,6 +9,7 @@ Text Mining course at Leiden University, group 35 (Ali Momen and Shuxin Guan). N
 | **Sequence_Labeling_TM_code.py** | The code to hand in: Tasks 1-6 and the data statistics, split into #%% cells |
 | **Sequence_Labeling_TM_notebook.ipynb** | The same code in notebook cells, with a short note above each cell |
 | **run_in_colab.ipynb** | Runs the script on a Colab GPU and downloads the outputs as a zip |
+| **demos/iron_contextual_vectors.py** | Shows that BERT gives the word Iron/iron different vectors depending on the sentence around it |
 | **requirements.txt** | Python packages the code needs |
 | **results/** | The Colab run the report quotes: **test_predictions.json**, **test_metrics.json**, **training_args.json** and **evaluation_metrics.json** (Tasks 4-6) |
 | **assignment_files/** | Task description and hand-in instructions of the course |
