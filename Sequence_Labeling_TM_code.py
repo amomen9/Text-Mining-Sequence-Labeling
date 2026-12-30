@@ -2,7 +2,7 @@
 """Tasks 1-3: download fold1, prepare NER data, and fine-tune BERT.
 
 Install: python -m pip install --use-pep517 datasets transformers torch accelerate evaluate seqeval
-Run: python assmt2_task1to3.py (or run all #%% cells in order).
+Run: python Sequence_Labeling_TM_code.py (or run all #%% cells in order).
 Paths are relative to this script; interactive cells use the working directory.
 
 Data: https://github.com/alexbrandsen/Archaeo-NER-data-English/tree/main/5-folds-test-train-val-split/fold1
