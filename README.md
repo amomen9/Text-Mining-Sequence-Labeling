@@ -53,6 +53,27 @@ Run everything from the repository root. The Colab run used the Colab default Py
 
 5. Cell by cell: open **Sequence_Labeling_TM_notebook.ipynb**, or run the #%% cells of the script in VS Code, with the repository root as working folder. In a notebook the training cell always runs.
 
+## Demo: the word Iron in context
+
+**demos/iron_contextual_vectors.py** compares the vectors that BERT gives to the word Iron in different sentences. "Iron Age" is labelled B-PER, but in "Late Iron Age" the same word is I-PER. The table shows the mean cosine similarity of the last-layer vectors, before and after fine-tuning:
+
+| Pair of labels | bert-base-cased, train | bert-base-cased, test | Fine-tuned, train | Fine-tuned, test |
+|---|---|---|---|---|
+| B-PER and B-PER | 0.89 | 0.90 | 0.95 | 0.94 |
+| I-PER and I-PER | 0.91 | 0.91 | 0.98 | 0.94 |
+| B-PER and I-PER | 0.88 | 0.88 | 0.26 | 0.39 |
+
+The input embeddings of the word are identical in every sentence (similarity 1.00). The pretrained model already makes the vectors depend on the sentence, but it hardly separates the two labels. That separation comes from the fine-tuning, and it also holds on test sentences the model has not seen.
+
+The numbers come from 34 training and 19 test sentences and one local run of the model, so they illustrate the effect and do not measure the model. They are averages over the similarity matrices that these commands print:
+
+```
+python demos/iron_contextual_vectors.py --per-case 20
+python demos/iron_contextual_vectors.py --per-case 20 --model outputs/model
+```
+
+Add **--data data/raw_not_converted/test.txt** for the test set. The folder **outputs/model** exists after a full run (step 3 above).
+
 ## Notes
 
 - The tutorial metrics in **test_metrics.json** count labelled subtokens. Tasks 4-6 score the original words (label of the first subtoken), so the two sets of numbers differ.
