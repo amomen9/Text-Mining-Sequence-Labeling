@@ -1,4 +1,4 @@
-# TM Assignment 2: sequence labelling
+# TM Sequence Labeling: named entity recognition in archaeological texts
 
 Text Mining course at Leiden University, group 35 (Ali Momen and Shuxin Guan). Named entity recognition on the English archaeology data of Alex Brandsen (fold1 only), with **bert-base-cased** fine-tuned the way the Week 8 Hugging Face tutorial does it. Due 16 November 2026.
 
@@ -11,14 +11,14 @@ Text Mining course at Leiden University, group 35 (Ali Momen and Shuxin Guan). N
 | **run_in_colab.ipynb** | Runs the script on a Colab GPU and downloads the outputs as a zip |
 | **requirements.txt** | Python packages the code needs |
 | **results/** | The Colab run the report quotes: **test_predictions.json**, **test_metrics.json**, **training_args.json** and **evaluation_metrics.json** (Tasks 4-6) |
-| **assignment_files/** | Assignment description and hand-in instructions |
+| **assignment_files/** | Task description and hand-in instructions of the course |
 | **references/** | Links to the course tutorials (Hugging Face LLM course, chapters 2 and 3) |
 | **README.md**, **LICENSE**, **.gitignore**, **.gitattributes** | Repository files |
 
 ## Naming conventions
 
 - **Sequence_Labeling_TM_code.py** is the code file; its notebook has the same name with **_code** swapped for **_notebook**
-- Cells carry the task number of the assignment (e.g. "#%% Task 2"), the run cells come last
+- Cells carry the number of their task (e.g. "#%% Task 2"), the run cells come last
 - **outputs/** is a new local run and **results/** the saved Colab run, with the same file names in both
 - Labels follow the data: O, or B-X and I-X with X one of ART (artefact), CON (context), LOC (location), MAT (material), PER (time period), SPE (species)
 
