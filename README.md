@@ -6,8 +6,8 @@ Text Mining course at Leiden University, group 35 (Ali Momen and Shuxin Guan). N
 
 | Path | What it is |
 |---|---|
-| **Assignment2_TM_code.py** | The code to hand in: Tasks 1-6 and the data statistics, split into #%% cells |
-| **Assignment2_TM_notebook.ipynb** | The same code in notebook cells, with a short note above each cell |
+| **Sequence_Labeling_TM_code.py** | The code to hand in: Tasks 1-6 and the data statistics, split into #%% cells |
+| **Sequence_Labeling_TM_notebook.ipynb** | The same code in notebook cells, with a short note above each cell |
 | **run_in_colab.ipynb** | Runs the script on a Colab GPU and downloads the outputs as a zip |
 | **requirements.txt** | Python packages the code needs |
 | **results/** | The Colab run the report quotes: **test_predictions.json**, **test_metrics.json**, **training_args.json** and **evaluation_metrics.json** (Tasks 4-6) |
@@ -17,7 +17,7 @@ Text Mining course at Leiden University, group 35 (Ali Momen and Shuxin Guan). N
 
 ## Naming conventions
 
-- **Assignment2_TM_code.py** is the code file; its notebook has the same name with **_code** swapped for **_notebook**
+- **Sequence_Labeling_TM_code.py** is the code file; its notebook has the same name with **_code** swapped for **_notebook**
 - Cells carry the task number of the assignment (e.g. "#%% Task 2"), the run cells come last
 - **outputs/** is a new local run and **results/** the saved Colab run, with the same file names in both
 - Labels follow the data: O, or B-X and I-X with X one of ART (artefact), CON (context), LOC (location), MAT (material), PER (time period), SPE (species)
@@ -35,7 +35,7 @@ Run everything from the repository root. The Colab run used the Colab default Py
 2. Reproduce the numbers of the report (no training, about a minute):
 
    ```
-   python Assignment2_TM_code.py --evaluate-only
+   python Sequence_Labeling_TM_code.py --evaluate-only
    ```
 
    This downloads fold1 into **data/fold1** when a file is missing (files already there are kept as is), converts and aligns the data, prints the entity statistics and scores **results/test_predictions.json**. The tables are printed and saved to **results/evaluation_metrics.json**, the statistics to **data/processed/data_statistics.json**.
@@ -43,14 +43,14 @@ Run everything from the repository root. The Colab run used the Colab default Py
 3. Full run with fine-tuning (Task 3):
 
    ```
-   python Assignment2_TM_code.py
+   python Sequence_Labeling_TM_code.py
    ```
 
    Same as step 2, plus the training. The model, test metrics and predictions land in **outputs/**, and Tasks 4-6 score those. Use a GPU if possible, a CPU is much slower. The time of the fine-tuning and testing and the GPU name are saved in **test_metrics.json** as well (49 s on an RTX 5070 Ti laptop GPU). Runs on the same machine repeat exactly, but another machine changes the last digits even with the same seed: the laptop gave an entity F1 of 0.625 against 0.631 in **results/** (Colab).
 
-4. On Colab: open **run_in_colab.ipynb**, pick a GPU runtime, run the cells in order and upload **Assignment2_TM_code.py** when asked.
+4. On Colab: open **run_in_colab.ipynb**, pick a GPU runtime, run the cells in order and upload **Sequence_Labeling_TM_code.py** when asked.
 
-5. Cell by cell: open **Assignment2_TM_notebook.ipynb**, or run the #%% cells of the script in VS Code, with the repository root as working folder. In a notebook the training cell always runs.
+5. Cell by cell: open **Sequence_Labeling_TM_notebook.ipynb**, or run the #%% cells of the script in VS Code, with the repository root as working folder. In a notebook the training cell always runs.
 
 ## Notes
 
