@@ -261,12 +261,12 @@ def fine_tune_model(raw_datasets, tokenized_datasets, tokenizer,label_names):
     tokenizer.save_pretrained(str(OUTPUT_DIR / "model"))
     (OUTPUT_DIR / "training_args.json").write_text(args.to_json_string(),encoding="utf-8")
 
-    # Assignment addition: evaluate the final model on the held-out test split.
+    # Project addition: evaluate the final model on the held-out test split.
     test_output = trainer.predict(tokenized_datasets["test"], metric_key_prefix ="test")
     test_metrics = test_output.metrics
     predictions = np.argmax(test_output.predictions, axis = -1)
 
-    # Assignment addition: export original-word BIO labels for the teammate.
+    # Project addition: export original-word BIO labels for the teammate.
     # First subtoken only; these word-level records differ from tutorial metrics.
     test_predictions =[]
     for i, row in enumerate(raw_datasets["test"]):
